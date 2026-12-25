@@ -1,0 +1,89 @@
+# syake の新しい Release を見つけたら、manifest を書き換え、入れて起動することを確かめてから反映する。
+# push したときは、いまの manifest を確かめるだけ
+#   すぐに動かす: gh workflow run update.yml -R ponkore/scoop-bucket
+name: update
+
+on:
+  schedule:
+    - cron: "27 21 * * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: update-${{ github.ref }}
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    outputs:
+      version: ${{ steps.v.outputs.version }}
+      changed: ${{ steps.v.outputs.changed }}
+    steps:
+      - uses: actions/checkout@v5
+      - id: v
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          now=$(jq -r .version bucket/syake.json)
+          new=$now
+          if [ "$GITHUB_EVENT_NAME" = schedule ] || [ "$GITHUB_EVENT_NAME" = workflow_dispatch ]; then
+            new=$(gh release view -R ponkore/syake-editor --json tagName --jq '.tagName | ltrimstr("v")')
+          fi
+          echo "いま $now、Release $new"
+          echo "version=$new" >>"$GITHUB_OUTPUT"
+          [ "$now" = "$new" ] && echo "changed=false" >>"$GITHUB_OUTPUT" || echo "changed=true" >>"$GITHUB_OUTPUT"
+
+  test:
+    needs: check
+    if: github.event_name != 'schedule' || needs.check.outputs.changed == 'true'
+    runs-on: windows-2025
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - run: scripts/update.sh "$VERSION"
+        shell: bash
+        env:
+          VERSION: ${{ needs.check.outputs.version }}
+      - name: install
+        shell: pwsh
+        env:
+          VERSION: ${{ needs.check.outputs.version }}
+        run: |
+          Invoke-RestMethod https://get.scoop.sh -OutFile "$env:RUNNER_TEMP\scoop.ps1"
+          & "$env:RUNNER_TEMP\scoop.ps1" -RunAsAdmin
+          $env:Path = "$env:USERPROFILE\scoop\shims;$env:Path"
+          scoop install "$PWD\bucket\syake.json"
+          $out = syake --version
+          $out
+          if ("$out" -notlike "syake $env:VERSION*") { throw "版が違う: $out" }
+          if (-not (Test-Path "$(scoop prefix syake)\grammars\*.dll")) { throw "文法のライブラリが無い" }
+          # scoop の側の自動更新の書き方（checkver、autoupdate）も、同じ版を見つけるか
+          & "$(scoop prefix scoop)\bin\checkver.ps1" -App syake -Dir "$PWD\bucket" -ForceUpdate
+          git diff --exit-code -- bucket
+          if ($LASTEXITCODE) { Write-Warning "autoupdate の結果が scripts/update.sh と違う" }
+          scoop uninstall syake
+          exit 0
+
+  commit:
+    needs: [check, test]
+    if: needs.check.outputs.changed == 'true'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    env:
+      VERSION: ${{ needs.check.outputs.version }}
+    steps:
+      - uses: actions/checkout@v5
+      - run: |
+          scripts/update.sh "$VERSION"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -am "syake $VERSION"
+          git push

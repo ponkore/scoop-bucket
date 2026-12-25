@@ -1,0 +1,30 @@
+{
+    "version": "0.4.0",
+    "description": "Lightweight Emacs-style text editor for the terminal",
+    "homepage": "https://github.com/ponkore/syake-editor",
+    "license": "MIT",
+    "notes": [
+        "更新する前に、保存してから syake kill-all でバックエンドを止めてください。",
+        "同梱の拡張、テーマ、設定の見本は、次の場所にあります: $dir"
+    ],
+    "architecture": {
+        "64bit": {
+            "url": "https://github.com/ponkore/syake-editor/releases/download/v0.4.0/syake-0.4.0-x86_64-pc-windows-msvc.zip",
+            "hash": "cea345ba6fc3cb0713378eabc9f5300758436804b5f5e9ee5a6fa5a8406c9891",
+            "extract_dir": "syake-0.4.0-x86_64-pc-windows-msvc"
+        }
+    },
+    "bin": "syake.exe",
+    "checkver": "github",
+    "autoupdate": {
+        "architecture": {
+            "64bit": {
+                "url": "https://github.com/ponkore/syake-editor/releases/download/v$version/syake-$version-x86_64-pc-windows-msvc.zip",
+                "extract_dir": "syake-$version-x86_64-pc-windows-msvc"
+            }
+        },
+        "hash": {
+            "url": "$url.sha256"
+        }
+    }
+}
