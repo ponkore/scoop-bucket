@@ -4,8 +4,8 @@
     "homepage": "https://github.com/ponkore/syake-editor",
     "license": "MIT",
     "notes": [
-        "更新する前に、保存してから syake kill-all でバックエンドを止めてください。",
-        "同梱の拡張、テーマ、設定の見本は、次の場所にあります: $dir"
+        "Before updating, save your work and stop the running backends: syake kill-all",
+        "Bundled extensions, themes and a sample config are in: $dir"
     ],
     "architecture": {
         "64bit": {
