@@ -1,5 +1,5 @@
 {
-    "version": "0.5.0",
+    "version": "0.6.0",
     "description": "Lightweight Emacs-style text editor for the terminal",
     "homepage": "https://github.com/ponkore/syake-editor",
     "license": "MIT",
@@ -9,9 +9,9 @@
     ],
     "architecture": {
         "64bit": {
-            "url": "https://github.com/ponkore/syake-editor/releases/download/v0.5.0/syake-0.5.0-x86_64-pc-windows-msvc.zip",
-            "hash": "b336742e5dc6955dc73a7ded7af986aa448d066063f3cc44ef05eb512341d181",
-            "extract_dir": "syake-0.5.0-x86_64-pc-windows-msvc"
+            "url": "https://github.com/ponkore/syake-editor/releases/download/v0.6.0/syake-0.6.0-x86_64-pc-windows-msvc.zip",
+            "hash": "d45fa24d738fe9e98ab5c998dacae63bdcfd2fac170d5a4854b69fdca91f70c2",
+            "extract_dir": "syake-0.6.0-x86_64-pc-windows-msvc"
         }
     },
     "bin": "syake.exe",
